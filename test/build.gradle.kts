@@ -1,16 +1,12 @@
 plugins {
-    common
-    published
+    id("conveyor.kmp-library")
 }
 
 kotlin {
     sourceSets {
-        val commonMain by getting {
-            dependencies {
-                implementation(project(":core"))
-                implementation(project.dependencies.platform("org.jetbrains.kotlin:kotlin-bom"))
-                api(libs.kotlinCoroutines.core)
-            }
+        commonMain.dependencies {
+            implementation(project(":core"))
+            api(libs.kotlinCoroutines.core)
         }
     }
 }

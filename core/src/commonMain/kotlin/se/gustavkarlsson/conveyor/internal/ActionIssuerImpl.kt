@@ -8,6 +8,7 @@ import se.gustavkarlsson.conveyor.Action
 internal class ActionIssuerImpl<State> : ActionIssuer<State> {
     private val actionChannel = Channel<Action<State>>(Channel.UNLIMITED)
     val issuedActions = actionChannel.consumeAsFlow()
+
     override fun issue(action: Action<State>) {
         val sendResult = actionChannel.trySend(action)
         sendResult.getOrThrow()

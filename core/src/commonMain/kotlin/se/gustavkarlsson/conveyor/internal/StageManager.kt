@@ -1,6 +1,6 @@
 package se.gustavkarlsson.conveyor.internal
 
-import kotlin.jvm.Volatile
+import kotlin.concurrent.Volatile
 import se.gustavkarlsson.conveyor.StoreAlreadyStartedException
 import se.gustavkarlsson.conveyor.StoreNotYetStartedException
 import se.gustavkarlsson.conveyor.StoreStoppedException
@@ -11,21 +11,23 @@ internal class StageManager {
 
     fun start() {
         synchronized(this) {
-            stage = when (val stage = stage) {
-                Stage.NotYetStarted -> Stage.Started
-                is Stage.Started -> throw StoreAlreadyStartedException()
-                is Stage.Stopped -> throw StoreStoppedException(stage.cancellationReason)
-            }
+            stage =
+                when (val stage = stage) {
+                    Stage.NotYetStarted -> Stage.Started
+                    is Stage.Started -> throw StoreAlreadyStartedException()
+                    is Stage.Stopped -> throw StoreStoppedException(stage.cancellationReason)
+                }
         }
     }
 
     fun stop(cancellationReason: Throwable) {
         synchronized(this) {
-            stage = when (val stage = stage) {
-                Stage.NotYetStarted -> throw StoreNotYetStartedException()
-                is Stage.Started -> Stage.Stopped(cancellationReason)
-                is Stage.Stopped -> throw StoreStoppedException(stage.cancellationReason)
-            }
+            stage =
+                when (val stage = stage) {
+                    Stage.NotYetStarted -> throw StoreNotYetStartedException()
+                    is Stage.Started -> Stage.Stopped(cancellationReason)
+                    is Stage.Stopped -> throw StoreStoppedException(stage.cancellationReason)
+                }
         }
     }
 
@@ -37,8 +39,12 @@ internal class StageManager {
         }
 
     private sealed interface Stage {
-        object NotYetStarted : Stage
-        object Started : Stage
-        data class Stopped(val cancellationReason: Throwable) : Stage
+        data object NotYetStarted : Stage
+
+        data object Started : Stage
+
+        data class Stopped(
+            val cancellationReason: Throwable,
+        ) : Stage
     }
 }

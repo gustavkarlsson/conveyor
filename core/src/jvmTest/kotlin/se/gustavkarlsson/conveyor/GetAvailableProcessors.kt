@@ -1,5 +1,3 @@
 package se.gustavkarlsson.conveyor
 
-actual fun getAvailableProcessors(): Int {
-    return Runtime.getRuntime().availableProcessors()
-}
+actual fun getAvailableProcessors(): Int = Runtime.getRuntime().availableProcessors()

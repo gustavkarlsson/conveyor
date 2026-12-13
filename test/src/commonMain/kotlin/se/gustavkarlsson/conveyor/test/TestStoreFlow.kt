@@ -9,34 +9,32 @@ import se.gustavkarlsson.conveyor.internal.StatefulMutableSharedFlow
 
 public class TestStoreFlow<State> private constructor(
     private val inner: StatefulMutableSharedFlow<State>,
-) : StateFlow<State> by inner, StoreFlow<State> {
+) : StateFlow<State> by inner,
+    StoreFlow<State> {
     public constructor(initialValue: State) : this(StatefulMutableSharedFlow(initialValue))
 
     private val writeMutex = Mutex()
 
-    override suspend fun update(block: (State) -> State) {
-        return writeMutex.withLock {
+    override suspend fun update(block: (State) -> State): Unit =
+        writeMutex.withLock {
             val newState = block(value)
             inner.emit(newState)
         }
-    }
 
-    override suspend fun updateAndGet(block: (State) -> State): State {
-        return writeMutex.withLock {
+    override suspend fun updateAndGet(block: (State) -> State): State =
+        writeMutex.withLock {
             val newState = block(value)
             inner.emit(newState)
             newState
         }
-    }
 
-    override suspend fun getAndUpdate(block: (State) -> State): State {
-        return writeMutex.withLock {
+    override suspend fun getAndUpdate(block: (State) -> State): State =
+        writeMutex.withLock {
             val oldState = value
             val newState = block(oldState)
             inner.emit(newState)
             oldState
         }
-    }
 
     override suspend fun emit(value: State) {
         writeMutex.withLock {

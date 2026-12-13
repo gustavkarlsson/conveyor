@@ -10,7 +10,8 @@ import se.gustavkarlsson.conveyor.StoreFlow
 
 class SimpleStoreFlow<State> private constructor(
     private val mutableFlow: MutableStateFlow<State>,
-) : MutableSharedFlow<State> by mutableFlow, StoreFlow<State> {
+) : MutableSharedFlow<State> by mutableFlow,
+    StoreFlow<State> {
     constructor(initialState: State) : this(MutableStateFlow(initialState))
 
     override val value by mutableFlow::value
@@ -24,7 +25,6 @@ class SimpleStoreFlow<State> private constructor(
 
     @ExperimentalCoroutinesApi
     @Deprecated("Not supported", level = DeprecationLevel.HIDDEN)
-    override fun resetReplayCache() {
+    override fun resetReplayCache(): Unit =
         throw UnsupportedOperationException("${this::class.simpleName}.resetReplayCache is not supported")
-    }
 }

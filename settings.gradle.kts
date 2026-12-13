@@ -1,8 +1,18 @@
-rootProject.name = "conveyor"
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
 
-enableFeaturePreview("VERSION_CATALOGS")
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
 
 dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
     versionCatalogs {
         create("libs") {
             from(files("libs.versions.toml"))
@@ -10,7 +20,11 @@ dependencyResolutionManagement {
     }
 }
 
+rootProject.name = "conveyor"
+
 include(
     "core",
-    "test"
+    "test",
 )
+
+includeBuild("build-logic")

@@ -10,18 +10,14 @@ public final class se/gustavkarlsson/conveyor/ActionIssuerKt {
 	public static final fun issue (Lse/gustavkarlsson/conveyor/ActionIssuer;Lkotlin/jvm/functions/Function2;)V
 }
 
-public final class se/gustavkarlsson/conveyor/ActionKt {
-	public static final fun Action (Lkotlin/jvm/functions/Function2;)Lse/gustavkarlsson/conveyor/Action;
-}
-
 public abstract interface annotation class se/gustavkarlsson/conveyor/InternalConveyorApi : java/lang/annotation/Annotation {
 }
 
 public abstract interface class se/gustavkarlsson/conveyor/Plugin {
-	public abstract fun addStartActions ()Ljava/lang/Iterable;
-	public abstract fun overrideInitialState (Ljava/lang/Object;)Ljava/lang/Object;
-	public abstract fun transformActions (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
-	public abstract fun transformStates (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
+	public fun addStartActions ()Ljava/lang/Iterable;
+	public fun overrideInitialState (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun transformActions (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
+	public fun transformStates (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 }
 
 public final class se/gustavkarlsson/conveyor/Plugin$DefaultImpls {
@@ -49,7 +45,7 @@ public final class se/gustavkarlsson/conveyor/StoreAlreadyStartedException : jav
 public abstract interface class se/gustavkarlsson/conveyor/StoreFlow : kotlinx/coroutines/flow/MutableSharedFlow, kotlinx/coroutines/flow/StateFlow {
 	public abstract fun getAndUpdate (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getStoreSubscriberCount ()Lkotlinx/coroutines/flow/StateFlow;
-	public abstract synthetic fun resetReplayCache ()V
+	public synthetic fun resetReplayCache ()V
 	public abstract fun update (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun updateAndGet (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }

@@ -19,8 +19,6 @@ public interface ActionIssuer<State> {
  * Throws [StoreNotYetStartedException] if the store has not yet been started
  * and [StoreStoppedException] if the store has stopped.
  */
-public fun <State> ActionIssuer<State>.issue(
-    block: suspend (storeFlow: StoreFlow<State>) -> Unit,
-) {
-    issue(Action(block))
+public fun <State> ActionIssuer<State>.issue(block: suspend (storeFlow: StoreFlow<State>) -> Unit) {
+    issue(Action { storeFlow -> block(storeFlow) })
 }

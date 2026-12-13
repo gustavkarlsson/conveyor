@@ -42,27 +42,32 @@ public fun <State> Store(
     startActions: Iterable<Action<State>> = emptyList(),
     plugins: Iterable<Plugin<State>> = emptyList(),
 ): Store<State> {
-    val actualInitialState = plugins.fold(initialState) { state, plugin ->
-        plugin.overrideInitialState(state)
-    }
-    val actualStartActions = plugins.fold(startActions) { actions, plugin ->
-        actions + plugin.addStartActions()
-    }
-    val actionTransformers = plugins.fold(emptyList<Transformer<Action<State>>>()) { transformers, plugin ->
-        transformers + { plugin.transformActions(it) }
-    }
-    val stateTransformers = plugins.fold(emptyList<Transformer<State>>()) { transformers, plugin ->
-        transformers + { plugin.transformStates(it) }
-    }
+    val actualInitialState =
+        plugins.fold(initialState) { state, plugin ->
+            plugin.overrideInitialState(state)
+        }
+    val actualStartActions =
+        plugins.fold(startActions) { actions, plugin ->
+            actions + plugin.addStartActions()
+        }
+    val actionTransformers =
+        plugins.fold(emptyList<Transformer<Action<State>>>()) { transformers, plugin ->
+            transformers + { plugin.transformActions(it) }
+        }
+    val stateTransformers =
+        plugins.fold(emptyList<Transformer<State>>()) { transformers, plugin ->
+            transformers + { plugin.transformStates(it) }
+        }
 
     val actionIssuer = ActionIssuerImpl<State>()
     val stateManager = StateManager(actualInitialState, stateTransformers)
-    val actionExecutor = ActionExecutor(
-        startActions = actualStartActions,
-        actions = actionIssuer.issuedActions,
-        transformers = actionTransformers,
-        storeFlow = stateManager,
-    )
+    val actionExecutor =
+        ActionExecutor(
+            startActions = actualStartActions,
+            actions = actionIssuer.issuedActions,
+            transformers = actionTransformers,
+            storeFlow = stateManager,
+        )
     return StoreImpl(
         stateFlow = stateManager.outgoingState,
         actionIssuer = actionIssuer,
