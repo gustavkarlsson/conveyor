@@ -1,14 +1,16 @@
-import kotlinx.kover.api.CoverageEngine
-
 plugins {
-    id("org.jetbrains.dokka")
-    id("org.jetbrains.kotlinx.kover") version "0.5.1"
+    alias(libs.plugins.kotlinMultiplatform) apply false
+    alias(libs.plugins.dokka)
+    alias(libs.plugins.kover)
+    alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.kotlinBinaryCompatibilityValidator) apply false
 }
 
-repositories {
-    mavenCentral()
+dependencies {
+    dokka(project(":core"))
+    dokka(project(":test"))
 }
 
 kover {
-    coverageEngine.set(CoverageEngine.JACOCO)
+    useJacoco()
 }

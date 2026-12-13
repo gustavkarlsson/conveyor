@@ -1,30 +1,19 @@
 plugins {
-    common
-    published
+    id("conveyor.kmp-library")
 }
 
 kotlin {
     sourceSets {
-        val commonMain by getting {
-            dependencies {
-                implementation(project.dependencies.platform("org.jetbrains.kotlin:kotlin-bom"))
-                api(libs.kotlinCoroutines.core)
-            }
+        commonMain.dependencies {
+            api(libs.kotlinCoroutines.core)
         }
-        val jvmMain by getting
-        val jsMain by getting
-        val commonTest by getting {
-            dependencies {
-                implementation(project(":test"))
-                implementation(libs.kotest.engine)
-                implementation(libs.kotest.assertions)
-            }
+        commonTest.dependencies {
+            implementation(project(":test"))
+            implementation(libs.kotest.engine)
+            implementation(libs.kotest.assertions)
         }
-        val jvmTest by getting {
-            dependencies {
-                implementation(libs.kotest.jvm)
-            }
+        jvmTest.dependencies {
+            implementation(libs.kotest.jvm)
         }
-        val jsTest by getting
     }
 }

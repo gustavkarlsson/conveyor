@@ -18,10 +18,11 @@ internal class ActionExecutor<State>(
     private var startActions: List<Action<State>>? = startActions.toList()
 
     override suspend fun run() {
-        val actions = flow {
-            emitAll(consumeStartActionsAsFlow())
-            emitAll(actions)
-        }
+        val actions =
+            flow {
+                emitAll(consumeStartActionsAsFlow())
+                emitAll(actions)
+            }
         coroutineScope {
             actions
                 .transform(transformers)
@@ -31,11 +32,12 @@ internal class ActionExecutor<State>(
         }
     }
 
-    private fun consumeStartActionsAsFlow(): Flow<Action<State>> = flow {
-        val actions = checkNotNull(startActions) { "Already consumed" }
-        startActions = null
-        for (action in actions) {
-            emit(action)
+    private fun consumeStartActionsAsFlow(): Flow<Action<State>> =
+        flow {
+            val actions = checkNotNull(startActions) { "Already consumed" }
+            startActions = null
+            for (action in actions) {
+                emit(action)
+            }
         }
-    }
 }

@@ -7,7 +7,6 @@ import se.gustavkarlsson.conveyor.Action
 import se.gustavkarlsson.conveyor.StoreFlow
 
 public abstract class LiveAction<State> : Action<State> {
-
     final override suspend fun execute(storeFlow: StoreFlow<State>) {
         storeFlow.storeSubscriberCount
             .map { count -> count > 0 }

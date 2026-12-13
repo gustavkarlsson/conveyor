@@ -9,7 +9,9 @@ import se.gustavkarlsson.conveyor.StoreFlow
 internal class StateManager<State> private constructor(
     private val incomingMutableState: StatefulMutableSharedFlow<State>,
     private val transformers: Iterable<Transformer<State>>,
-) : StateFlow<State> by incomingMutableState, StoreFlow<State>, Process {
+) : StateFlow<State> by incomingMutableState,
+    StoreFlow<State>,
+    Process {
     constructor(
         initialValue: State,
         transformers: Iterable<Transformer<State>>,
@@ -26,38 +28,34 @@ internal class StateManager<State> private constructor(
 
     private val writeMutex = Mutex()
 
-    override suspend fun update(block: (State) -> State) {
-        return writeMutex.withLock {
+    override suspend fun update(block: (State) -> State) =
+        writeMutex.withLock {
             val newState = value.updateWithExceptionHandling(block)
             incomingMutableState.emit(newState)
         }
-    }
 
-    override suspend fun updateAndGet(block: (State) -> State): State {
-        return writeMutex.withLock {
+    override suspend fun updateAndGet(block: (State) -> State): State =
+        writeMutex.withLock {
             val newState = value.updateWithExceptionHandling(block)
             incomingMutableState.emit(newState)
             newState
         }
-    }
 
-    override suspend fun getAndUpdate(block: (State) -> State): State {
-        return writeMutex.withLock {
+    override suspend fun getAndUpdate(block: (State) -> State): State =
+        writeMutex.withLock {
             val oldState = value
             val newState = oldState.updateWithExceptionHandling(block)
             incomingMutableState.emit(newState)
             oldState
         }
-    }
 
     @Suppress("TooGenericExceptionCaught")
-    private fun State.updateWithExceptionHandling(block: (State) -> State): State {
-        return try {
+    private fun State.updateWithExceptionHandling(block: (State) -> State): State =
+        try {
             block(this)
         } catch (t: Throwable) {
             throw StateUpdateException(this, t)
         }
-    }
 
     override suspend fun emit(value: State) {
         writeMutex.withLock {

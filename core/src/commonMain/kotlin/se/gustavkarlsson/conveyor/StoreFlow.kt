@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * A [StateFlow] that can be updated atomically, guaranteeing predictable state changes.
  */
-public interface StoreFlow<State> : StateFlow<State>, MutableSharedFlow<State> {
+public interface StoreFlow<State> :
+    StateFlow<State>,
+    MutableSharedFlow<State> {
     /**
      * Updates the state using the given block.
      * The argument of the block is the current state at the time the block runs.
@@ -43,7 +45,6 @@ public interface StoreFlow<State> : StateFlow<State>, MutableSharedFlow<State> {
 
     @ExperimentalCoroutinesApi
     @Deprecated("Not supported", level = DeprecationLevel.HIDDEN)
-    override fun resetReplayCache() {
+    override fun resetReplayCache(): Unit =
         throw UnsupportedOperationException("${this::class.simpleName}.resetReplayCache is not supported")
-    }
 }

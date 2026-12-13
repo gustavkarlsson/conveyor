@@ -17,89 +17,91 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
-class StatefulMutableSharedFlowTest : FunSpec({
-    val subject = StatefulMutableSharedFlow(0)
+class StatefulMutableSharedFlowTest :
+    FunSpec({
+        val subject = StatefulMutableSharedFlow(0)
 
-    test("sets value when emitting") {
-        runTest {
-            subject.emit(5)
-            subject.value.shouldBe(5)
+        test("sets value when emitting") {
+            runTest {
+                subject.emit(5)
+                subject.value.shouldBe(5)
+            }
         }
-    }
 
-    test("makes first value streamable") {
-        runTest {
-            val result = subject.firstOrNull()
-            result.shouldNotBeNull()
+        test("makes first value streamable") {
+            runTest {
+                val result = subject.firstOrNull()
+                result.shouldNotBeNull()
+            }
         }
-    }
 
-    test("does not skip any items for slow collectors") {
-        runTest {
-            val targetCount = 10
-            val itemDelay = 100L
-            var count = 0
-            launch {
-                subject
-                    .buffer(targetCount)
-                    .take(targetCount)
-                    .collect {
-                        count++
-                        delay(itemDelay)
+        test("does not skip any items for slow collectors") {
+            runTest {
+                val targetCount = 10
+                val itemDelay = 100L
+                var count = 0
+                launch {
+                    subject
+                        .buffer(targetCount)
+                        .take(targetCount)
+                        .collect {
+                            count++
+                            delay(itemDelay)
+                        }
+                }
+                runCurrent()
+                repeat(targetCount) {
+                    launch { subject.emit(it + 1) }
+                }
+                advanceTimeBy(itemDelay * targetCount)
+                count.shouldBe(targetCount)
+            }
+        }
+
+        test("rejects tryEmit when blocked") {
+            runTest {
+                var count = 0
+                val collectJob =
+                    launch {
+                        subject
+                            .collect {
+                                count++
+                                delay(100)
+                            }
                     }
+                runCurrent()
+                subject.emit(2)
+                val success = subject.tryEmit(3)
+                assertSoftly {
+                    success.shouldBeFalse()
+                    count.shouldBe(1)
+                }
+                collectJob.cancel()
             }
-            runCurrent()
-            repeat(targetCount) {
-                launch { subject.emit(it + 1) }
+        }
+
+        test("initially has a subscriptionCount of 0") {
+            subject.subscriptionCount.value.shouldBe(0)
+        }
+
+        test("has a subscriptionCount of 1 when one subscriber") {
+            runTest {
+                val collectJob = launch { subject.collect() }
+                runCurrent()
+                subject.subscriptionCount.value.shouldBe(1)
+                collectJob.cancel()
             }
-            advanceTimeBy(itemDelay * targetCount)
-            count.shouldBe(targetCount)
         }
-    }
 
-    test("rejects tryEmit when blocked") {
-        runTest {
-            var count = 0
-            val collectJob = launch {
-                subject
-                    .collect {
-                        count++
-                        delay(100)
-                    }
+        test("does not emit non-distinct element") {
+            runTest {
+                val values = mutableListOf<Int>()
+                val collectJob = launch { subject.toCollection(values) }
+                subject.emit(0)
+                subject.emit(0)
+                runCurrent()
+                values.shouldContainExactly(0)
+                collectJob.cancel()
             }
-            runCurrent()
-            subject.emit(2)
-            val success = subject.tryEmit(3)
-            assertSoftly {
-                success.shouldBeFalse()
-                count.shouldBe(1)
-            }
-            collectJob.cancel()
         }
-    }
-
-    test("initially has a subscriptionCount of 0") {
-        subject.subscriptionCount.value.shouldBe(0)
-    }
-
-    test("has a subscriptionCount of 1 when one subscriber") {
-        runTest {
-            val collectJob = launch { subject.collect() }
-            runCurrent()
-            subject.subscriptionCount.value.shouldBe(1)
-            collectJob.cancel()
-        }
-    }
-
-    test("does not emit non-distinct element") {
-        runTest {
-            val values = mutableListOf<Int>()
-            val collectJob = launch { subject.toCollection(values) }
-            subject.emit(0)
-            subject.emit(0)
-            runCurrent()
-            values.shouldContainExactly(0)
-            collectJob.cancel()
-        }
-    }
-})
+    })
